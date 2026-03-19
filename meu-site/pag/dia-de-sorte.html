@@ -1,0 +1,2045 @@
+<!-- Arquivo: dia-de-sorte.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dia de Sorte | Loterias ao vivo</title>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7M9BPDNN7H"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7M9BPDNN7H');
+</script>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5908085286449731"
+     crossorigin="anonymous"></script>
+
+    <link rel="icon" type="image/png" href="../img/icon.png">
+
+  <!-- Mantém seu CSS externo -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- ✅ CSS EXTRA (só do popup) -->
+  <style>
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:9999;
+    }
+    .modal-backdrop.show{ display:flex; }
+
+    .modal{
+      width:min(720px, 100%);
+      background:#fff;
+      border-radius:14px;
+      box-shadow:0 20px 60px rgba(0,0,0,.25);
+      overflow:hidden;
+    }
+
+    .modal__hd{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 16px;
+      border-bottom:1px solid rgba(0,0,0,.08);
+    }
+    .modal__title{
+      margin:0;
+      font-size:16px;
+      font-weight:800;
+    }
+
+    .modal__bd{
+      padding:14px 16px;
+      max-height:60vh;
+      overflow:auto;
+    }
+
+    .modal__ft{
+      padding:12px 16px;
+      border-top:1px solid rgba(0,0,0,.08);
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+    }
+
+    .modal-list{
+      margin:0;
+      padding-left:18px;
+    }
+
+    .modal-muted{
+      opacity:.75;
+      font-size:13px;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <!-- ✅ PARABÉNS + FOGOS -->
+  <canvas id="winCanvas"></canvas>
+
+  <div id="winOverlay" class="win-overlay" aria-hidden="true">
+    <div class="win-card" role="dialog" aria-modal="true" aria-label="Parabéns">
+      <h2 class="win-title">🎉 Parabéns!</h2>
+      <p class="win-sub">Você acertou 7 números!</p>
+
+      <div class="win-actions">
+        <button class="btn" id="winClose">Fechar</button>
+        <button class="btn" id="winAgain">Gerar outro</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- ✅ POPUP: CIDADES DOS GANHADORES (faixa principal) -->
+  <div class="modal-backdrop" id="winnersModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Cidades dos ganhadores">
+      <div class="modal__hd">
+        <h3 class="modal__title" id="winnersTitle">Ganhadores (faixa principal)</h3>
+        <button class="btn" id="winnersClose" type="button">Fechar</button>
+      </div>
+
+      <div class="modal__bd">
+        <div class="modal-muted" id="winnersSub">—</div>
+        <div style="height:10px"></div>
+
+        <div id="winnersBody">
+          Carregando…
+        </div>
+      </div>
+
+      <div class="modal__ft">
+        <button class="btn" id="winnersOk" type="button">Ok</button>
+      </div>
+    </div>
+  </div>
+
+
+<header class="topbar">
+    <div class="topbar__inner">
+      <div class="logo">
+    <a href="../index.html" class="logo__link">
+          <span class="logo__mark">LAV</span>
+        </a>
+        <div class="logo__text">
+          <strong>LOTERIAS AO VIVO</strong><br />
+          <small id="gameSubtitle">Resultados</small>
+        </div>
+      </div>
+
+      <nav class="menu" id="menu">
+              <a class="menu__link" href="../index.html" data-key="mega-sena">Mega-Sena</a>
+      <a class="menu__link" href="lotofacil.html" data-key="lotofacil">Lotofácil</a>
+      <a class="menu__link" href="quina.html" data-key="quina">Quina</a>
+      <a class="menu__link" href="lotomania.html" data-key="lotomania">Lotomania</a>
+      <a class="menu__link" href="dupla-sena.html" data-key="dupla-sena">Dupla Sena</a>
+      <a class="menu__link" href="timemania.html" data-key="timemania">Timemania</a>
+      <a class="menu__link active" href="dia-de-sorte.html" data-key="dia-de-sorte">Dia de Sorte</a>
+      <a class="menu__link" href="super-sete.html" data-key="super-sete">Super Sete</a>
+      <a class="menu__link" href="mais-milionaria.html" data-key="mais-milionaria">+Milionária</a>
+	  <a class="menu__link" href="loteca.html" data-key="loteca">Loteca</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+      <!-- ✅ CARROSSEL DE ACUMULADOS (ANTES DO AVISO) -->
+<section class="lotto-carousel" aria-label="Carrossel de acumulados">
+  <div class="lotto-carousel__viewport">
+    <div class="lotto-carousel__track" id="lottoTrack">
+      <!-- JS preenche -->
+    </div>
+  </div>
+</section>
+    <div class="alert"><b>Aviso:</b> Sorteios às 21h - Jogue com responsabilidade</div>
+
+    <h1>DIA DE SORTE</h1>
+
+    <div class="grid">
+      <!-- PRINCIPAL -->
+      <section class="card">
+        <div class="card__bd">
+
+          <div class="post">
+            <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;">
+              <b id="concTitle">Concurso —</b>
+
+<div style="display:flex;gap:8px;align-items:center;">
+  <button class="btn" id="prevDraw" title="Concurso mais recente">←</button>
+  <button class="btn" id="nextDraw" title="Concurso anterior">→</button>
+
+  <!-- Caixa para ir direto ao concurso -->
+  <input id="jumpConc" type="number" placeholder="Ex.: 967"
+         style="width:100px;padding:6px;border:1px solid #ccc;border-radius:8px;">
+  <button class="btn" id="jumpGo">Ir</button>
+</div>
+            </div>
+
+            <small id="concDate">—</small>
+          </div>
+
+          <div class="badges">
+            <div class="badge">Resultado</div>
+            <div class="badge">Dia de Sorte</div>
+          </div>
+
+          <div id="statusLine" class="extraTop" style="display:none;"></div>
+
+          <div class="numbers" id="numbers">
+            <div class="number">??</div>
+            <div class="number">??</div>
+            <div class="number">??</div>
+            <div class="number">??</div>
+            <div class="number">??</div>
+            <div class="number">??</div>
+            <div class="number">??</div>
+          </div>
+
+          <!-- ✅ MÊS DA SORTE (API) -->
+          <div id="monthLine" class="month" style="display:none; margin-top:10px;"></div>
+
+          <!-- ✅ NARRAÇÃO -->
+          <div class="row" style="margin: 10px 0;">
+            <button class="btn" id="speakDraw" type="button" title="Ouvir os números sorteados">
+              🔊 Ouvir números
+            </button>
+          </div>
+
+          <p class="hint">Clique nos números que você acertou</p>
+
+          <div class="row">
+            <span><b><span id="hits">0</span></b> acertos</span>
+            <button class="btn" id="clear">Limpar</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Faixa</th>
+                <th>Prêmio</th>
+                <th>Ganhadores</th>
+              </tr>
+            </thead>
+            <tbody id="prizeRows">
+              <tr><td colspan="3">Carregando…</td></tr>
+            </tbody>
+          </table>
+
+        <!-- ✅ CIDADES DOS GANHADORES (some se não tiver ganhadores na faixa principal) -->
+        <div class="post" style="margin-top:12px">
+          <button class="btn" id="btnWinnersCities" type="button" style="display:none">
+            🏙️ Ver cidades dos ganhadores (7 acertos)
+          </button>
+        </div>
+
+
+          <div class="post" style="margin-top:12px">
+            Próximo: <b id="nextDate">—</b> — <span id="nextPrize">—</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SIDEBAR -->
+      <aside class="card">
+        <div class="card__bd">
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <h3 class="section-title" style="margin:0;">Gerador</h3>
+
+            <label class="switch" title="Gerador inteligente (padrões + últimos 10 concursos)">
+              <input type="checkbox" id="smartToggle" />
+              <span class="switch__track" aria-hidden="true"></span>
+              <span class="switch__text">Inteligente</span>
+            </label>
+          </div>
+
+          <small style="display:block;opacity:.75;margin-top:6px;">
+            Ative para usar padrões e os 10 últimos concursos (se você implementar as funções)
+          </small>
+
+          <!-- ✅ SLOT 7 números -->
+          <div class="generator" id="gen"></div>
+
+          <!-- ✅ SLOT do mês -->
+          <div id="monthGenWrap" style="margin-top:10px;">
+            <div class="section-title" style="margin:0 0 8px;">Mês</div>
+            <div class="generator" style="margin-bottom:0">
+              <div class="gen" style="width:160px">
+                <div class="reel" id="monthReel"><div>??</div></div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn" id="generate" style="width:100%; margin-top:10px;">Gerar Jogo</button>
+
+          <button id="reportBtn" class="report-btn">Relatório</button>
+          <div id="reportBox" class="report-box" style="display:none;"></div>
+
+          <div class="post" style="margin-top:10px">
+            <small class="hint" style="margin:0 0 8px; display:block;">Seu jogo gerado:</small>
+
+            <!-- ✅ IMAGEM + CANVAS POR CIMA -->
+            <div class="genPreview" id="genPreview">
+              <img id="genImg" src="../img/cartela_dia-de-sorte.jpg" alt="Cartela Dia de Sorte" />
+              <canvas id="ticketCanvas"></canvas>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:8px;">
+  <button class="btn" id="downloadTicket" style="flex:1;">
+    📥 Baixar cartela
+  </button>
+
+  <button class="btn" id="pasteImageBtn" style="flex:1.05;">
+    📋 Copiar imagem
+  </button>
+</div>
+          </div>
+
+          <h3 class="section-title"><br>Atalhos</h3>
+          <ul class="list">
+            <li><a href="../art/noticias.html"><strong>Notícias</strong></a></li>
+            <li><a href="../art/dia-de-sorte/como-jogar.html"><strong>Como jogar</strong></a></li>
+            <li><a href="../art/dia-de-sorte/probabilidades.html"><strong>Probabilidades</strong></a></li>
+            <li><a href="../art/dia-de-sorte/premiacoes.html"><strong>Premiações</strong></a></li>
+          </ul>
+
+          <h3 class="section-title" style="margin-top:14px;">Histórico rápido</h3>
+          <button class="btn" id="openHistory" style="width:100%">Ver últimos concursos</button>
+          <div id="historyBox" class="post" style="margin-top:10px; display:none;"></div>
+
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">© 2026 | Loterias ao vivo</footer>
+
+<script>
+/* =========================================================
+   DIA DE SORTE — COMPLETO (API + setas + TTS + gerador + mês
+   + cartela marcada + baixar cartela + confete + histórico)
+   ========================================================= */
+
+  // =========================
+  // CONFIG
+  // =========================
+  const GAME = { title:"Dia de Sorte", picks:7, min:1, max:31, pad:2 };
+  const API_BASE = "https://servicebus2.caixa.gov.br/portaldeloterias/api/diadesorte";
+
+// =========================
+  // LIVE (20:30) + LOOPS 60s (números/mês e depois ganhadores)
+  // =========================
+  const LIVE60 = {
+    enabled: true,
+    createHour: 20,
+    createMinute: 30,
+    loopSeconds: 60
+  };
+
+  let _loopNumbersTimer = null;
+  let _loopWinnersTimer = null;
+  let _loopTick = null;
+
+  function nowSaoPauloParts(){
+    const fmt = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hour12: false
+    });
+    const parts = fmt.formatToParts(new Date());
+    const get = (t)=> parts.find(p=>p.type===t)?.value;
+    return {
+      y: Number(get("year")),
+      m: Number(get("month")),
+      d: Number(get("day")),
+      hh: Number(get("hour")),
+      mm: Number(get("minute")),
+      ss: Number(get("second"))
+    };
+  }
+
+  // Dias de sorteio (Dia de Sorte): terça, quinta, sábado
+  function isDrawDayDiaDeSorte(){
+    const p = nowSaoPauloParts();
+    const dt = new Date(Date.UTC(p.y, p.m-1, p.d, 12, 0, 0));
+    const dow = dt.getUTCDay(); // 0 dom ... 6 sáb
+    return (dow === 2 || dow === 4 || dow === 6);
+  }
+
+  function afterCreateTime(){
+    const p = nowSaoPauloParts();
+    return (p.hh > LIVE60.createHour) || (p.hh === LIVE60.createHour && p.mm >= LIVE60.createMinute);
+  }
+
+  function showStatus(text){
+    const statusLine = document.getElementById("statusLine");
+    if(!statusLine) return;
+    statusLine.style.display = "block";
+    statusLine.innerHTML = text;
+  }
+
+  function hideStatus(){
+    const statusLine = document.getElementById("statusLine");
+    if(!statusLine) return;
+    statusLine.style.display = "none";
+    statusLine.textContent = "";
+  }
+
+  function stopAllLoops(){
+    if(_loopNumbersTimer){ clearInterval(_loopNumbersTimer); _loopNumbersTimer = null; }
+    if(_loopWinnersTimer){ clearInterval(_loopWinnersTimer); _loopWinnersTimer = null; }
+    if(_loopTick){ clearInterval(_loopTick); _loopTick = null; }
+  }
+
+  function isNumbersReady(data){
+    const okDez = Array.isArray(data?.dezenas) && data.dezenas.length === GAME.picks;
+    const okMes = !!(data?.mes && String(data.mes).trim());
+    return okDez && okMes;
+  }
+
+  function isWinnersReady(data){
+    const faixas = Array.isArray(data?.faixas) ? data.faixas : [];
+    if(!faixas.length) return false;
+
+    // pronto quando não está tudo zerado
+    const anyWinners = faixas.some(f => Number(f?.ganhadores ?? 0) > 0);
+    const anyPrize = faixas.some(f => {
+      const p = String(f?.premio ?? "").replace(/\s/g,"");
+      return p && p !== "0,00" && p !== "0" && p !== "R$0,00" && p !== "—";
+    });
+
+    return anyWinners || anyPrize;
+  }
+
+  function startTick(label){
+    if(_loopTick){ clearInterval(_loopTick); _loopTick = null; }
+    let s = LIVE60.loopSeconds;
+    showStatus(`${label} <b>${s}s</b>`);
+    _loopTick = setInterval(()=>{
+      s--;
+      if(s <= 0) s = LIVE60.loopSeconds;
+      showStatus(`${label} <b>${s}s</b>`);
+    }, 1000);
+  }
+
+  function renderPlaceholderNext(concurso){
+    // Reaproveita seu placeholder original
+    renderPlaceholder(concurso);
+
+    // Tabela “zerada” + mensagem
+    const tbody = document.getElementById("prizeRows");
+    if(tbody){
+      tbody.innerHTML = `
+        <tr><td colspan="3">Carregando ganhadores…</td></tr>
+        <tr><td>7 acertos</td><td>0,00</td><td>0</td></tr>
+        <tr><td>6 acertos</td><td>0,00</td><td>0</td></tr>
+        <tr><td>5 acertos</td><td>0,00</td><td>0</td></tr>
+        <tr><td>4 acertos</td><td>0,00</td><td>0</td></tr>
+      `;
+    }
+
+    // some com o “ouvir ganhadores” enquanto não existe
+    if(typeof updateWinnersButtonVisibility === "function"){
+      updateWinnersButtonVisibility([]);
+    }
+  }
+
+  function startNumbersLoop(nextConc){
+    stopAllLoops();
+    startTick(`<span class="spin-hourglass">⌛</span> Aguardando dezenas e mês… atualizando em`);
+
+    _loopNumbersTimer = setInterval(async ()=>{
+      try{
+        // sempre pega o “latest” (a API muda quando o concurso novo existir)
+        const latestData = await fetchConcurso();
+        const conc = Number(latestData?.concurso);
+
+        // quando a API “virar” pro concurso novo (>= nextConc) e tiver dezenas+mês
+        if(Number.isFinite(conc) && conc >= Number(nextConc) && isNumbersReady(latestData)){
+          STATE.latest = conc;
+          renderData(latestData);
+
+          // se ainda não liberou ganhadores, começa loop #2
+          if(!isWinnersReady(latestData)){
+            startWinnersLoop(conc);
+          }else{
+            hideStatus();
+            stopAllLoops();
+          }
+        }
+      }catch(e){
+        showStatus(`⏳ <span class="spin-hourglass">⌛</span> Atualizando… (falha na API, tentando de novo)`);
+      }
+    }, LIVE60.loopSeconds * 1000);
+  }
+
+  function startWinnersLoop(conc){
+    if(_loopWinnersTimer){ clearInterval(_loopWinnersTimer); _loopWinnersTimer = null; }
+    startTick(`⏳ <span class="spin-hourglass">⌛</span> Carregando ganhadores… faltam`);
+
+    _loopWinnersTimer = setInterval(async ()=>{
+      try{
+        const data = await fetchConcurso(conc);
+
+        // mantém números/mês na tela (se já tiver)
+        if(isNumbersReady(data)){
+          renderData(data);
+        }
+
+        if(isWinnersReady(data)){
+          renderData(data);
+          hideStatus();
+          stopAllLoops();
+        }else{
+          // deixa a tabela “carregando”
+          const tbody = document.getElementById("prizeRows");
+          if(tbody) tbody.innerHTML = `<tr><td colspan="3">Carregando ganhadores…</td></tr>`;
+        }
+      }catch(e){
+        showStatus(`⏳ <span class="spin-hourglass">⌛</span> Carregando ganhadores… (falha na API, tentando de novo)`);
+      }
+    }, LIVE60.loopSeconds * 1000);
+  }
+
+  // Decide se deve “criar” o próximo concurso às 20:30
+  function maybeCreateNextContest(latestData){
+    if(!LIVE60.enabled) return false;
+    if(!isDrawDayDiaDeSorte()) return false;
+    if(!afterCreateTime()) return false;
+
+    const latest = Number(latestData?.concurso || 0);
+    if(!latest) return false;
+
+    const nextConc = latest + 1;
+
+    // mostra placeholder do próximo concurso e inicia loops
+    STATE.latest = latest;
+    STATE.current = nextConc;
+
+    renderPlaceholderNext(nextConc);
+    startNumbersLoop(nextConc);
+    return true;
+  }
+
+
+  const STATE = { latest:null, current:null, followLatest:true };
+
+  function pad(n, size=2){ return String(n).padStart(size,"0"); }
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+  function moneyBR(v){
+    const n = Number(v ?? 0);
+    return n.toLocaleString("pt-BR", { style:"currency", currency:"BRL" });
+  }
+
+  // =========================
+  // API
+  // =========================
+  async function fetchConcurso(concurso = null){
+    const url = concurso ? `${API_BASE}/${concurso}` : API_BASE;
+    const res = await fetch(url, { cache:"no-store", headers:{ "Accept":"application/json" }});
+
+// ✅ concurso futuro (ainda não existe na API): mantém a página viva em placeholder
+if(res.status === 404){
+  return {
+    concurso: Number(concurso),
+    data: "Aguardando apuração…",
+    dezenas: [],
+    mes: null,
+    faixas: [],
+    winnersCities: [],
+    proximo: { data:"—", premio:"—" }
+  };
+}
+
+if(!res.ok) throw new Error(`API ${url} => ${res.status}`);
+    const j = await res.json();
+
+    const dezenas = j.listaDezenas || j.dezenasSorteadas || [];
+    const mes =
+      j.mesDaSorte ||
+      j.mesSorte ||
+      j.nomeTimeCoracaoMesSorte ||
+      j.nomeMesDaSorte ||
+      null;
+
+    const faixas = (j.listaRateioPremio || j.listaRateio || []).map(f => ({
+      faixa: f.descricaoFaixa || f.faixa || "—",
+      premio: (Number(f.valorPremio ?? 0)).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      ganhadores: String(f.numeroDeGanhadores ?? 0)
+    }));
+
+
+    // ✅ Cidades/UF dos ganhadores da faixa principal (quando disponível na API)
+    const citiesRaw =
+      j.listaMunicipioUFGanhadores ||
+      j.listaMunicipioUFGanhadoresSena ||
+      j.listaMunicipioUFGanhadoresQuina ||
+      j.listaMunicipioUFGanhadoresFaixa1 ||
+      j.listaMunicipioUFGanhadoresDoConcurso ||
+      [];
+
+    const winnersCities = Array.isArray(citiesRaw)
+      ? citiesRaw.map(x => ({
+          cidade: x.municipio || x.cidade || x.nomeMunicipio || "—",
+          uf: x.uf || x.unidadeFederativa || "",
+          ganhadores: x.numeroDeGanhadores || x.ganhadores || x.qtdeGanhadores || 0
+        }))
+      : [];
+    return {
+      concurso: Number(j.numero ?? j.numeroDoConcurso ?? NaN),
+      data: j.dataApuracao || j.dataPorExtenso || "—",
+      dezenas,
+      mes,
+      faixas,
+      winnersCities,
+      proximo: {
+        data: j.dataProximoConcurso || "—",
+        premio: moneyBR(j.valorEstimadoProximoConcurso)
+      }
+    };
+  }
+
+  function isResultReady(data){
+    const numsOk = Array.isArray(data?.dezenas) && data.dezenas.length === GAME.picks;
+    const faixasOk = Array.isArray(data?.faixas) && data.faixas.length > 0;
+    return numsOk && faixasOk;
+  }
+
+  // =========================
+  // UI: ACERTOS
+  // =========================
+  const hitsEl = document.getElementById("hits");
+  const clearBtn = document.getElementById("clear");
+  let _winAlready = false;
+
+  function updateHits(){
+    const hits = document.querySelectorAll("#numbers .number.active").length;
+    hitsEl.textContent = String(hits);
+
+    if(hits === GAME.picks){
+      triggerWin();
+    }else{
+      _winAlready = false;
+    }
+  }
+
+  function bindNumberClicks(){
+    document.querySelectorAll("#numbers .number").forEach(el=>{
+      el.onclick = ()=>{
+        el.classList.toggle("active");
+        updateHits();
+      };
+    });
+  }
+
+  clearBtn.onclick = ()=>{
+    document.querySelectorAll("#numbers .number").forEach(n=>n.classList.remove("active"));
+    updateHits();
+  };
+
+  
+
+  // =========================
+  // ✅ POPUP: CIDADES DOS GANHADORES
+  // =========================
+  const winnersBtn = document.getElementById("btnWinnersCities");
+  const winnersModal = document.getElementById("winnersModal");
+  const winnersClose = document.getElementById("winnersClose");
+  const winnersOk = document.getElementById("winnersOk");
+  const winnersBody = document.getElementById("winnersBody");
+  const winnersTitle = document.getElementById("winnersTitle");
+  const winnersSub = document.getElementById("winnersSub");
+
+  let _lastWinnersCities = [];
+  let _lastConcForCities = null;
+
+  function openWinnersModal(){
+    if(!winnersModal) return;
+    winnersModal.classList.add("show");
+    winnersModal.setAttribute("aria-hidden", "false");
+  }
+
+  function closeWinnersModal(){
+    if(!winnersModal) return;
+    winnersModal.classList.remove("show");
+    winnersModal.setAttribute("aria-hidden", "true");
+  }
+
+  function renderWinnersCities(){
+    const conc = _lastConcForCities ?? "—";
+    if(winnersTitle) winnersTitle.textContent = "Cidades dos ganhadores (Dia de Sorte — 7 acertos)";
+    if(winnersSub) winnersSub.textContent = `Concurso ${conc}`;
+
+    if(!_lastWinnersCities || !_lastWinnersCities.length){
+      if(winnersBody) winnersBody.innerHTML = `⚠️ A API não retornou a lista de cidades/UF para este concurso.`;
+      return;
+    }
+
+    const rows = _lastWinnersCities
+      .map(x => ({
+        cidade: x.cidade || "—",
+        uf: x.uf || "",
+        ganhadores: Number(x.ganhadores || 0)
+      }))
+      .sort((a,b)=> (b.ganhadores - a.ganhadores) || (a.uf.localeCompare(b.uf)) || (a.cidade.localeCompare(b.cidade)));
+
+    if(winnersBody){
+      winnersBody.innerHTML = `
+        <ul class="modal-list">
+          ${rows.map(r => `
+            <li>
+              <b>${r.cidade}${r.uf ? "/" + r.uf : ""}</b>
+              ${Number.isFinite(r.ganhadores) && r.ganhadores > 0 ? ` — ${r.ganhadores} ganhador(es)` : ``}
+            </li>
+          `).join("")}
+        </ul>
+      `;
+    }
+  }
+
+  function updateWinnersButtonVisibility(faixas){
+    const main =
+      (faixas || []).find(f => String(f.faixa || "").toLowerCase().includes("7 acertos")) ||
+      (faixas || [])[0];
+
+    const winners = Number(String(main?.ganhadores ?? "0").replace(/\D/g,"")) || 0;
+    if(winnersBtn){
+      winnersBtn.style.display = (winners > 0) ? "inline-flex" : "none";
+    }
+  }
+
+  if(winnersBtn){
+    winnersBtn.addEventListener("click", ()=>{
+      renderWinnersCities();
+      openWinnersModal();
+    });
+  }
+
+  if(winnersClose) winnersClose.addEventListener("click", closeWinnersModal);
+  if(winnersOk) winnersOk.addEventListener("click", closeWinnersModal);
+
+  document.addEventListener("click", (e)=>{
+    if(e.target?.id === "winnersModal") closeWinnersModal();
+  });
+
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "Escape") closeWinnersModal();
+  });
+
+// =========================
+  // TTS (NARRAÇÃO)
+  // =========================
+  const speakBtn = document.getElementById("speakDraw");
+  let _lastDrawNumbers = [];
+  let _lastDrawMonth = null;
+  let _speaking = false;
+
+  function stopSpeech(){
+    try{ window.speechSynthesis?.cancel(); }catch(e){}
+    _speaking = false;
+    if(speakBtn) speakBtn.textContent = "🔊 Ouvir números";
+  }
+
+  function pickVoicePTBR(){
+    const synth = window.speechSynthesis;
+    const voices = synth.getVoices?.() || [];
+
+    let v = voices.find(v =>
+      v.lang === "pt-BR" &&
+      (
+        v.name.toLowerCase().includes("female") ||
+        v.name.toLowerCase().includes("mulher") ||
+        v.name.toLowerCase().includes("feminina") ||
+        v.name.toLowerCase().includes("luciana") ||
+        v.name.toLowerCase().includes("google")
+      )
+    );
+
+    if(!v) v = voices.find(v => v.lang === "pt-BR");
+    if(!v) v = voices.find(v => v.lang?.startsWith("pt"));
+    return v || null;
+  }
+
+  function speakCurrentDraw(){
+    if(!("speechSynthesis" in window)){
+      alert("Seu navegador não suporta narração.");
+      return;
+    }
+    if(!_lastDrawNumbers?.length){
+      alert("Ainda não carregou o resultado para narrar.");
+      return;
+    }
+
+    if(_speaking){
+      stopSpeech();
+      
+    // ✅ salva cidades para o popup
+    _lastWinnersCities = Array.isArray(data.winnersCities) ? data.winnersCities : [];
+    _lastConcForCities = data.concurso;
+return;
+    }
+
+    const synth = window.speechSynthesis;
+    const voice = pickVoicePTBR();
+
+    const monthText = _lastDrawMonth ? ` Mês da sorte: ${_lastDrawMonth}.` : "";
+    const text = `Dia de Sorte. Números sorteados: ${_lastDrawNumbers.join(", ")}.${monthText}`;
+
+    const u = new SpeechSynthesisUtterance(text);
+    if(voice) u.voice = voice;
+    u.lang = "pt-BR";
+    u.rate = 0.95;
+    u.pitch = 1.2;
+
+    u.onstart = ()=>{
+      _speaking = true;
+      if(speakBtn) speakBtn.textContent = "⏹️ Parar narração";
+    };
+    u.onend = stopSpeech;
+    u.onerror = stopSpeech;
+
+    synth.cancel();
+    synth.speak(u);
+  }
+
+  if(speakBtn) speakBtn.addEventListener("click", speakCurrentDraw);
+
+  document.addEventListener("visibilitychange", ()=>{
+    if(document.hidden) stopSpeech();
+  });
+
+  // =========================
+  // RENDER RESULTADO
+  // =========================
+  function renderPlaceholder(concursoNumber){
+    document.getElementById("concTitle").textContent = `Concurso ${concursoNumber}`;
+    document.getElementById("concDate").textContent = "Aguardando apuração…";
+
+    const statusLine = document.getElementById("statusLine");
+    statusLine.style.display = "block";
+    statusLine.textContent = "⏳ Em apuração…";
+
+    const numbersEl = document.getElementById("numbers");
+    numbersEl.innerHTML = "";
+    for(let i=0;i<GAME.picks;i++){
+      const d = document.createElement("div");
+      d.className = "number";
+      d.textContent = "??";
+      numbersEl.appendChild(d);
+    }
+
+    const monthLine = document.getElementById("monthLine");
+    monthLine.style.display = "none";
+    monthLine.innerHTML = "";
+
+    document.getElementById("prizeRows").innerHTML =
+      `<tr><td colspan="3">Aguardando premiação e ganhadores…</td></tr>`;
+
+    hitsEl.textContent = "0";
+  }
+
+  function renderData(data){
+    STATE.current = Number(data.concurso);
+
+    _lastDrawNumbers = (data.dezenas || []).slice();
+    _lastDrawMonth = data.mes || null;
+    stopSpeech();
+
+    document.getElementById("concTitle").textContent = `Concurso ${data.concurso}`;
+    document.getElementById("concDate").textContent = data.data;
+
+    const statusLine = document.getElementById("statusLine");
+    statusLine.style.display = "none";
+    statusLine.textContent = "";
+
+    const numbersEl = document.getElementById("numbers");
+    numbersEl.innerHTML = "";
+    (data.dezenas || []).forEach(n=>{
+      const d = document.createElement("div");
+      d.className = "number";
+      d.textContent = n;
+      numbersEl.appendChild(d);
+    });
+
+    bindNumberClicks();
+
+    document.querySelectorAll("#numbers .number").forEach(n=>n.classList.remove("active"));
+    hitsEl.textContent = "0";
+    _winAlready = false;
+
+    const monthLine = document.getElementById("monthLine");
+    if(data.mes){
+      monthLine.style.display = "flex";
+      monthLine.innerHTML = `<b>Mês:</b>&nbsp;<span class="pill">${data.mes}</span>`;
+    }else{
+      monthLine.style.display = "none";
+      monthLine.innerHTML = "";
+    }
+
+    const tbody = document.getElementById("prizeRows");
+    tbody.innerHTML = (data.faixas || []).length
+      ? data.faixas.map(f=>`
+          <tr>
+            <td>${f.faixa}</td>
+            <td>${f.premio}</td>
+            <td>${f.ganhadores}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="3">Sem dados de premiação</td></tr>`;
+
+    updateWinnersButtonVisibility(data.faixas);
+
+    document.getElementById("nextDate").textContent = data.proximo.data;
+    document.getElementById("nextPrize").textContent = data.proximo.premio;
+
+    updateNavButtons();
+  }
+
+  // =========================
+  // SETAS (NAVEGAÇÃO)
+  // =========================
+  const prevBtn = document.getElementById("prevDraw");
+  const nextBtn = document.getElementById("nextDraw");
+
+  function clickFlash(btn){
+    btn.classList.add("arrow-clicked");
+    setTimeout(()=>btn.classList.remove("arrow-clicked"), 200);
+  }
+
+  function updateNavButtons(){
+    const cur = Number(STATE.current);
+    const lat = Number(STATE.latest);
+    prevBtn.disabled = !(cur < lat);
+    nextBtn.disabled = !(cur > 1);
+  }
+
+  async function loadConcurso(n){
+    const data = await fetchConcurso(n);
+    renderData(data);
+  }
+
+  prevBtn.onclick = async ()=>{
+    clickFlash(prevBtn);
+    STATE.followLatest = false;
+    const cur = Number(STATE.current);
+    const lat = Number(STATE.latest);
+    if(cur < lat) await loadConcurso(cur + 1);
+  };
+
+  nextBtn.onclick = async ()=>{
+    clickFlash(nextBtn);
+    STATE.followLatest = false;
+    const cur = Number(STATE.current);
+    if(cur > 1) await loadConcurso(cur - 1);
+  };
+
+  // =========================
+  // CARTELA (CANVAS) — NÚMEROS + MÊS
+  // =========================
+  const TICKET_DEBUG = false;
+
+  // 01–30 => 3 linhas x 10 colunas
+  const TICKET_NUM_GRID = {
+    x: 0.06,
+    y: 0.62,
+    w: 0.755,
+    h: 0.17,
+    rows: 3,
+    cols: 10
+  };
+
+  // 31 isolado
+  const TICKET_31 = { cx: 0.085, cy: 0.79 };
+
+  // Meses => 2 linhas x 6 colunas
+  const TICKET_MONTH_GRID = {
+    x: 0.02,
+    y: 0.865,
+    w: 0.93,
+    h: 0.12,
+    rows: 2,
+    cols: 6
+  };
+
+  const MONTH_Y_OFFSET = 0.020;
+
+  const MONTHS = [
+    "Janeiro","Fevereiro","Março","Abril","Maio","Junho",
+    "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"
+  ];
+
+  const MONTH_ABBR = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
+
+  function _norm(s){
+    return String(s || "")
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  const MONTH_ALIASES = {
+    jan:"janeiro", fev:"fevereiro", mar:"março", abr:"abril", mai:"maio", jun:"junho",
+    jul:"julho", ago:"agosto", set:"setembro", out:"outubro", nov:"novembro", dez:"dezembro"
+  };
+
+  function monthIndexFromName(monthName){
+    if(!monthName) return -1;
+
+    let m = _norm(monthName);
+    if(MONTH_ALIASES[m]) m = _norm(MONTH_ALIASES[m]);
+
+    const i = MONTHS.findIndex(mm => _norm(mm) === m);
+    if(i >= 0) return i;
+
+    return MONTHS.findIndex(mm => m.startsWith(_norm(mm)));
+  }
+
+  let _ticket = null;
+
+  function setupTicketCanvas(){
+    const img = document.getElementById("genImg");
+    const canvas = document.getElementById("ticketCanvas");
+    if(!img || !canvas) return;
+
+    const ctx = canvas.getContext("2d");
+
+    function resize(){
+      const rect = img.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(rect.width));
+      canvas.height = Math.max(1, Math.round(rect.height));
+    }
+
+    function clear(){
+      ctx.clearRect(0,0,canvas.width, canvas.height);
+    }
+
+    function drawRectGrid(grid, color){
+      const gx = grid.x * canvas.width;
+      const gy = grid.y * canvas.height;
+      const gw = grid.w * canvas.width;
+      const gh = grid.h * canvas.height;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gx,gy,gw,gh);
+
+      ctx.strokeStyle = color.replace("1)", ".25)");
+      for(let r=1;r<grid.rows;r++){
+        const y = gy + (gh/grid.rows)*r;
+        ctx.beginPath(); ctx.moveTo(gx,y); ctx.lineTo(gx+gw,y); ctx.stroke();
+      }
+      for(let c=1;c<grid.cols;c++){
+        const x = gx + (gw/grid.cols)*c;
+        ctx.beginPath(); ctx.moveTo(x,gy); ctx.lineTo(x,gy+gh); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function cellCenter(grid, row, col){
+      const gx = grid.x * canvas.width;
+      const gy = grid.y * canvas.height;
+      const gw = grid.w * canvas.width;
+      const gh = grid.h * canvas.height;
+
+      const cellW = gw / grid.cols;
+      const cellH = gh / grid.rows;
+
+      return {
+        cx: gx + col * cellW + cellW/2,
+        cy: gy + row * cellH + cellH/2,
+        r: Math.min(cellW, cellH) * 0.26
+      };
+    }
+
+    function cellCenterByNumber(n){
+      if(n === 31){
+        return {
+          cx: TICKET_31.cx * canvas.width,
+          cy: TICKET_31.cy * canvas.height,
+          r: Math.min(canvas.width, canvas.height) * 0.018
+        };
+      }
+      const idx = n - 1; // 0..29
+      const row = Math.floor(idx / TICKET_NUM_GRID.cols);
+      const col = idx % TICKET_NUM_GRID.cols;
+      return cellCenter(TICKET_NUM_GRID, row, col);
+    }
+
+    function cellCenterByMonth(monthName){
+      const i = monthIndexFromName(monthName);
+      if(i < 0) return null;
+
+      const row = Math.floor(i / TICKET_MONTH_GRID.cols);
+      const col = i % TICKET_MONTH_GRID.cols;
+
+      const pos = cellCenter(TICKET_MONTH_GRID, row, col);
+      pos.cy += MONTH_Y_OFFSET * canvas.height;
+      return pos;
+    }
+
+    function scribbleCircle(cx, cy, r){
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.95)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(0, 0, 0, 1)";
+      ctx.lineWidth = Math.max(2, r * 0.18);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.7)";
+      ctx.lineWidth = Math.max(1.5, r * 0.1);
+      ctx.beginPath();
+      ctx.arc(cx + r*0.03, cy + r*0.02, r*0.97, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderMarks(numbers, monthName){
+      resize();
+      clear();
+
+      if(TICKET_DEBUG){
+        drawRectGrid(TICKET_NUM_GRID, "rgba(255,0,0,1)");
+        drawRectGrid(TICKET_MONTH_GRID, "rgba(0,0,255,1)");
+      }
+
+      const set = new Set((numbers || []).map(Number));
+      for(const n of set){
+        if(n < GAME.min || n > GAME.max) continue;
+        const {cx, cy, r} = cellCenterByNumber(n);
+        scribbleCircle(cx, cy, r);
+      }
+
+      const mpos = cellCenterByMonth(monthName);
+      if(mpos) scribbleCircle(mpos.cx, mpos.cy, mpos.r);
+    }
+
+    _ticket = { img, canvas, ctx, resize, clear, renderMarks };
+
+    function onImgReady(){
+      resize();
+      clear();
+    }
+    if(img.complete) onImgReady();
+    else img.addEventListener("load", onImgReady);
+
+    window.addEventListener("resize", ()=>{
+      if(!_ticket) return;
+      if(window._lastChosenForTicket?.length || window._lastMonthForTicket){
+        _ticket.renderMarks(window._lastChosenForTicket || [], window._lastMonthForTicket || null);
+      }else{
+        _ticket.resize(); _ticket.clear();
+      }
+    });
+
+    window.renderTicketMarks = (nums, month)=>_ticket?.renderMarks(nums, month);
+  }
+
+  // =========================
+  // GERADOR (SLOTS)
+  // =========================
+  function setGenIdle(){
+    const boxes = document.querySelectorAll("#gen .gen");
+    boxes.forEach(box=>{
+      box.classList.remove("loading");
+      box.innerHTML = `<div class="reel"><div>??</div></div>`;
+    });
+
+    const monthReel = document.getElementById("monthReel");
+    if(monthReel) monthReel.innerHTML = `<div>??</div>`;
+  }
+
+  function setGenLoading(isLoading){
+    const boxes = document.querySelectorAll("#gen .gen");
+    boxes.forEach((box, i)=>{
+      box.dataset.i = String(i);
+      if(isLoading){
+        box.classList.add("loading");
+        box.innerHTML = `<div class="dots"><span>.</span><span>.</span><span>.</span></div>`;
+      }else{
+        box.classList.remove("loading");
+        box.innerHTML = `<div class="reel"><div>??</div></div>`;
+      }
+    });
+  }
+
+  function buildNumberReels(){
+    const reels = [];
+    document.querySelectorAll("#gen .gen").forEach(box=>{
+      box.classList.remove("loading");
+      box.innerHTML = `<div class="reel"></div>`;
+
+      const reel = box.querySelector(".reel");
+      reel.innerHTML = "";
+
+      for(let n=GAME.min; n<=GAME.max; n++){
+        const d = document.createElement("div");
+        d.textContent = pad(n, GAME.pad);
+        reel.appendChild(d);
+      }
+
+      const first = reel.firstElementChild;
+      const itemH = first ? first.getBoundingClientRect().height : 44;
+
+      reel.style.transition = "none";
+      reel.style.transform = "translateY(0)";
+
+      reels.push({ reel, itemH });
+    });
+
+    void document.getElementById("gen").offsetHeight;
+    return reels;
+  }
+
+  function spinReels(chosen){
+    const reels = buildNumberReels();
+    reels.forEach(({ reel, itemH }, idx)=>{
+      const num = chosen[idx];
+      const pos = (num - GAME.min) * itemH;
+
+      reel.style.transition = `transform ${1 + idx*0.12}s cubic-bezier(.21,.61,.35,1)`;
+      reel.style.transform = `translateY(-${pos}px)`;
+    });
+  }
+
+  function spinMonth(){
+    const monthReel = document.getElementById("monthReel");
+    if(!monthReel) return null;
+
+    monthReel.innerHTML = "";
+    MONTHS.forEach(m=>{
+      const d = document.createElement("div");
+      d.textContent = m;
+      monthReel.appendChild(d);
+    });
+
+    monthReel.style.transition = "none";
+    monthReel.style.transform = "translateY(0)";
+    monthReel.offsetHeight;
+
+    const idx = randInt(0, 11);
+
+    const itemH = monthReel.firstElementChild
+      ? monthReel.firstElementChild.getBoundingClientRect().height
+      : 44;
+
+    const pos = idx * itemH;
+
+    monthReel.style.transition = "transform 1.35s cubic-bezier(.21,.61,.35,1)";
+    monthReel.style.transform = `translateY(-${pos}px)`;
+
+    return MONTHS[idx];
+  }
+
+  function setupSlotGenerator(){
+    const genWrap = document.getElementById("gen");
+    genWrap.innerHTML = "";
+
+    for(let i=0;i<GAME.picks;i++){
+      const box = document.createElement("div");
+      box.className = "gen";
+      box.innerHTML = `<div class="reel"><div>??</div></div>`;
+      genWrap.appendChild(box);
+    }
+
+    setGenIdle();
+
+    const genBtn = document.getElementById("generate");
+
+    genBtn.onclick = async ()=>{
+      const smart = document.getElementById("smartToggle")?.checked;
+      let chosen = [];
+
+      // (mantém compatível com seu “modo inteligente”, se você tiver funções)
+      if(smart){
+        setGenLoading(true);
+
+        const oldText = genBtn.textContent;
+        genBtn.textContent = "Analisando…";
+        genBtn.disabled = true;
+
+        const start = performance.now();
+
+        try{
+          if(typeof fetchLastDraws === "function" && typeof buildStats === "function" && typeof smartGenerateFromStats === "function"){
+            const draws = await fetchLastDraws(10);
+            const stats = buildStats(draws);
+            chosen = smartGenerateFromStats(stats);
+          }else{
+            chosen = [];
+          }
+        }catch(e){
+          chosen = [];
+          console.warn("Falhou inteligente, fallback aleatório:", e);
+        }
+
+        const elapsed = performance.now() - start;
+        const MIN_DOTS_MS = 600;
+        if(elapsed < MIN_DOTS_MS) await sleep(MIN_DOTS_MS - elapsed);
+
+        genBtn.textContent = oldText;
+        genBtn.disabled = false;
+
+        setGenLoading(false);
+      }
+
+      // fallback aleatório
+      if(!chosen.length || chosen.length !== GAME.picks){
+        const used = new Set();
+        chosen = [];
+        while(chosen.length < GAME.picks){
+          const n = randInt(GAME.min, GAME.max);
+          if(used.has(n)) continue;
+          used.add(n);
+          chosen.push(n);
+        }
+        chosen.sort((a,b)=>a-b);
+      }
+
+      spinReels(chosen);
+      const chosenMonth = spinMonth();
+
+      // relatório
+      const smartOn = document.getElementById("smartToggle")?.checked;
+      let html = `<b>Relatório do Sorteio</b><br><br>`;
+      html += `Modo: <b>${smartOn ? "Inteligente" : "Aleatório"}</b><br>`;
+      html += `Números: <b>${chosen.map(n=>pad(n,GAME.pad)).join(" - ")}</b><br>`;
+      if(chosenMonth) html += `Mês: <b>${chosenMonth}</b> (${MONTH_ABBR[MONTHS.indexOf(chosenMonth)] || ""})<br>`;
+      html += `<br><small>Gerado em: ${new Date().toLocaleString("pt-BR")}</small>`;
+      LAST_REPORT = html;
+
+      const reportBox = document.getElementById("reportBox");
+      if(reportBox && reportBox.style.display !== "none"){
+        reportBox.innerHTML = LAST_REPORT;
+      }
+
+      // marca na cartela
+      window._lastChosenForTicket = chosen.slice();
+      window._lastMonthForTicket = chosenMonth || null;
+      if(typeof window.renderTicketMarks === "function"){
+        window.renderTicketMarks(chosen, chosenMonth);
+      }
+    };
+  }
+
+  function initSmartToggle(){
+    const t = document.getElementById("smartToggle");
+    if(!t) return;
+
+    t.checked = false;
+
+    t.addEventListener("change", ()=>{
+      if(!t.checked){
+        setGenLoading(false);
+        setGenIdle();
+      }else{
+        setGenIdle();
+      }
+    });
+  }
+
+  // =========================
+  // RELATÓRIO (toggle)
+  // =========================
+  let LAST_REPORT = "";
+
+  function showReport(){
+    const box = document.getElementById("reportBox");
+    if(!box) return;
+
+    box.innerHTML = LAST_REPORT ? LAST_REPORT : "⚠️ Gere um jogo primeiro.";
+    box.style.display = (box.style.display === "none") ? "block" : "none";
+  }
+
+  const reportBtn = document.getElementById("reportBtn");
+  if(reportBtn){
+    reportBtn.addEventListener("click", (e)=>{
+      e.preventDefault();
+      showReport();
+    });
+  }
+
+  // =========================
+  // ✅ DOWNLOAD CARTELA (imagem + marcas)
+  // =========================
+const downloadBtn = document.getElementById("downloadTicket");
+if(downloadBtn){
+  downloadBtn.addEventListener("click", ()=>{
+    const img = document.getElementById("genImg");
+    const markCanvas = document.getElementById("ticketCanvas");
+
+    if(!img || !markCanvas) return;
+
+    // feedback imediato
+    buttonFeedback(downloadBtn, "⏳ baixando…", 7000);
+
+    const temp = document.createElement("canvas");
+    const ctx = temp.getContext("2d");
+
+    temp.width  = markCanvas.width;
+    temp.height = markCanvas.height;
+
+    ctx.drawImage(img, 0, 0, temp.width, temp.height);
+    ctx.drawImage(markCanvas, 0, 0);
+
+    // =========================
+// MARCA D'ÁGUA
+// =========================
+ctx.save();
+
+ctx.globalAlpha = 0.08; // opacidade baixa
+ctx.fillStyle = "#000";
+ctx.textAlign = "center";
+
+ctx.font = "bold 28px Arial";
+
+ctx.translate(temp.width/2, temp.height/2);
+ctx.rotate(-Math.PI/8); // inclinado
+
+ctx.fillText("loteriasaovivo.com.br", 0, 0);
+
+ctx.restore();
+
+    const dataURL = temp.toDataURL("image/png");
+
+    const link = document.createElement("a");
+    link.href = dataURL;
+
+    const now = new Date();
+    const dia    = String(now.getDate()).padStart(2,"0");
+    const mes    = String(now.getMonth()+1).padStart(2,"0");
+    const ano    = now.getFullYear();
+    const hora   = String(now.getHours()).padStart(2,"0");
+    const minuto = String(now.getMinutes()).padStart(2,"0");
+    const segundo= String(now.getSeconds()).padStart(2,"0");
+
+    link.download = `cartela_diadesorte_${dia}-${mes}-${ano}-${hora}${minuto}${segundo}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // troca texto do botão (fica até completar os 7s)
+    downloadBtn.innerHTML = "✅ Baixado";
+  });
+}
+
+  // =========================
+  // CONFETE + OVERLAY
+  // =========================
+  let _confettiRunning = false;
+
+  function triggerWin(){
+    if(_winAlready) return;
+    _winAlready = true;
+
+    showWinOverlay();
+    startConfetti(6400);
+  }
+
+  function showWinOverlay(){
+    const overlay = document.getElementById("winOverlay");
+    if(!overlay) return;
+    overlay.classList.add("show");
+    overlay.style.display = "flex";
+    overlay.setAttribute("aria-hidden", "false");
+  }
+
+  function hideWinOverlay(){
+    const overlay = document.getElementById("winOverlay");
+    if(!overlay) return;
+    overlay.classList.remove("show");
+    overlay.style.display = "none";
+    overlay.setAttribute("aria-hidden", "true");
+  }
+
+  document.addEventListener("click", (e)=>{
+    if(e.target?.id === "winClose") hideWinOverlay();
+    if(e.target?.id === "winOverlay") hideWinOverlay();
+
+    if(e.target?.id === "winAgain"){
+      hideWinOverlay();
+      document.getElementById("generate")?.click();
+    }
+  });
+
+  function startConfetti(durationMs = 1500){
+    if(_confettiRunning) return;
+    _confettiRunning = true;
+
+    const canvas = document.getElementById("winCanvas");
+    if(!canvas){ _confettiRunning = false; return; }
+
+    const ctx = canvas.getContext("2d");
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+    function resize(){
+      canvas.width  = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+
+    resize();
+    canvas.style.display = "block";
+
+    const W = () => window.innerWidth;
+    const H = () => window.innerHeight;
+
+    const palette = ["#2563eb", "#16a34a", "#f59e0b", "#ec4899", "#22c55e"];
+    const count = 120;
+
+    const parts = Array.from({length: count}, () => ({
+      x: Math.random() * W(),
+      y: -20 - Math.random() * H()*0.3,
+      vx: (Math.random() - 0.5) * 2.2,
+      vy: 2.2 + Math.random() * 3.2,
+      r: 2 + Math.random() * 3.5,
+      a: 0.7 + Math.random() * 0.3,
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.25,
+      c: palette[Math.floor(Math.random()*palette.length)]
+    }));
+
+    const t0 = performance.now();
+
+    function frame(t){
+      const dt = t - t0;
+      ctx.clearRect(0,0,W(),H());
+
+      for(const p of parts){
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.vx += (Math.random() - 0.5) * 0.02;
+
+        if(p.x < -20) p.x = W()+20;
+        if(p.x > W()+20) p.x = -20;
+
+        ctx.save();
+        ctx.globalAlpha = p.a;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.r, -p.r/2, p.r*2.2, p.r);
+        ctx.restore();
+      }
+
+      if(dt < durationMs){
+        requestAnimationFrame(frame);
+      }else{
+        canvas.style.display = "none";
+        ctx.clearRect(0,0,W(),H());
+        _confettiRunning = false;
+      }
+    }
+
+    const onResize = ()=>{ if(_confettiRunning) resize(); };
+    window.addEventListener("resize", onResize, { passive:true });
+
+    requestAnimationFrame(frame);
+    setTimeout(()=>window.removeEventListener("resize", onResize), durationMs + 50);
+  }
+
+  // =========================
+  // HISTÓRICO RÁPIDO (últimos concursos)
+  // =========================
+  const HISTORY_COUNT = 10;
+
+  async function fetchLastDraws(count = 10){
+    if(!STATE.latest){
+      const latestData = await fetchConcurso();
+      STATE.latest = Number(latestData.concurso);
+    }
+
+    const latest = Number(STATE.latest);
+    const nums = [];
+    for(let i = 0; i < count; i++){
+      const n = latest - i;
+      if(n < 1) break;
+      nums.push(n);
+    }
+
+    const results = await Promise.all(
+      nums.map(n => fetchConcurso(n).catch(() => null))
+    );
+
+    return results.filter(Boolean);
+  }
+
+  function renderHistory(draws){
+    const box = document.getElementById("historyBox");
+    if(!box) return;
+
+    if(!draws || !draws.length){
+      box.innerHTML = "⚠️ Não foi possível carregar o histórico.";
+      return;
+    }
+
+    box.innerHTML = draws.map(d => {
+      const dezenas = (d?.dezenas || []).join(" - ") || "—";
+      const mes = d?.mes ? ` • <b>${d.mes}</b>` : "";
+      return `
+        <div class="history-item" style="padding:10px;border-bottom:1px solid rgba(0,0,0,.08)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <b>Concurso ${d.concurso}</b>
+            <button class="btn btn-sm" data-open-conc="${d.concurso}" type="button">Ver</button>
+          </div>
+          <small style="opacity:.75">${d.data || "—"}${mes}</small>
+          <div style="margin-top:6px;font-weight:700">${dezenas}</div>
+        </div>
+      `;
+    }).join("");
+
+    box.querySelectorAll("[data-open-conc]").forEach(btn=>{
+      btn.addEventListener("click", async (e)=>{
+        const conc = Number(e.currentTarget.getAttribute("data-open-conc"));
+        if(!conc) return;
+
+        STATE.followLatest = false;
+        await loadConcurso(conc);
+
+        const top = document.getElementById("numbers");
+        if(top){
+          const header = document.querySelector(".topbar");
+          const headerH = header ? header.getBoundingClientRect().height : 0;
+          const y = window.scrollY + top.getBoundingClientRect().top - headerH - 12;
+          window.scrollTo({ top: y, behavior: "smooth" });
+        }
+      });
+    });
+  }
+
+  async function toggleHistory(){
+    const box = document.getElementById("historyBox");
+    const btn = document.getElementById("openHistory");
+    if(!box || !btn) return;
+
+    const opening = (box.style.display === "none" || box.style.display === "");
+    box.style.display = opening ? "block" : "none";
+
+    if(!opening) return;
+
+    box.innerHTML = "Carregando últimos concursos…";
+
+    try{
+      const draws = await fetchLastDraws(HISTORY_COUNT);
+      renderHistory(draws);
+    }catch(err){
+      console.warn("Histórico falhou:", err);
+      box.innerHTML = "⚠️ Erro ao carregar o histórico.";
+    }
+  }
+
+  const openHistoryBtn = document.getElementById("openHistory");
+  if(openHistoryBtn){
+    openHistoryBtn.addEventListener("click", (e)=>{
+      e.preventDefault();
+      toggleHistory();
+    });
+  }
+
+  // =========================
+  // BOOT
+  // =========================
+  async function boot(){
+    initSmartToggle();
+    setupTicketCanvas();
+    setupSlotGenerator();
+    setGenIdle();
+
+    try{
+      const latestData = await fetchConcurso();
+      STATE.latest = Number(latestData.concurso);
+
+      // ✅ 20:30 (dias de sorteio): mostra o próximo concurso (latest+1) com ?? e inicia loops 60s
+      const created = maybeCreateNextContest(latestData);
+      if(created){
+        STATE.followLatest = true;
+        updateNavButtons();
+        return;
+      }
+
+      // fluxo normal
+      if(isResultReady(latestData)) {
+        renderData(latestData);
+      } else {
+        renderPlaceholder(STATE.latest);
+      }
+
+      hideStatus();
+      stopAllLoops();
+
+      STATE.followLatest = true;
+      updateNavButtons();
+    }catch(e){
+      console.error(e);
+      document.getElementById("concTitle").textContent = "Erro ao carregar";
+      document.getElementById("prizeRows").innerHTML = `<tr><td colspan="3">Falha na API.</td></tr>`;
+    }
+  }
+
+  if("speechSynthesis" in window){
+    speechSynthesis.onvoiceschanged = ()=>{ speechSynthesis.getVoices(); };
+  }
+
+
+  // =========================
+// ✅ CARROSSEL DE ACUMULADOS (loop)
+// =========================
+const CAROUSEL_GAMES = [
+  { key:"mega-sena", name:"Mega-Sena", icon:"../img/mega-sena.png",
+    api:"https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena",
+    url:"index.html"
+  },
+
+  { key:"lotofacil", name:"Lotofácil", icon:"../img/lotofacil.png",
+    api:"https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil",
+    url:"lotofacil.html"
+  },
+
+  { key:"quina", name:"Quina", icon:"../img/quina.png",
+    api:"https://servicebus2.caixa.gov.br/portaldeloterias/api/quina",
+    url:"quina.html"
+  },
+
+  { key:"lotomania", name:"Lotomania", icon:"../img/lotomania.png",
+    api:"https://servicebus2.caixa.gov.br/portaldeloterias/api/lotomania",
+    url:"lotomania.html"
+  },
+
+  { key:"dupla-sena", name:"Dupla Sena", icon:"../img/dupla-sena.png",
+    api:"https://servicebus2.caixa.gov.br/portaldeloterias/api/duplasena",
+    url:"dupla-sena.html"
+  },
+
+  { key:"timemania", name:"Timemania", icon:"../img/timemania.png",
+    api:"https://servicebus2.caixa.gov.br/portaldeloterias/api/timemania",
+    url:"timemania.html"
+  },
+
+  { key:"dia-de-sorte", name:"Dia de Sorte", icon:"../img/dia-de-sorte.png",
+    api:"https://servicebus2.caixa.gov.br/portaldeloterias/api/diadesorte",
+    url:"dia-de-sorte.html"
+  },
+
+  { key:"super-sete", name:"Super Sete", icon:"../img/super-sete.png",
+    api:"https://servicebus2.caixa.gov.br/portaldeloterias/api/supersete",
+    url:"super-sete.html"
+  },
+
+  { key:"mais-milionaria", name:"+Milionária", icon:"../img/mais-milionaria.png",
+    api:"https://servicebus2.caixa.gov.br/portaldeloterias/api/maismilionaria",
+    url:"mais-milionaria.html"
+  }
+];
+
+function moneyBR(v){
+  const n = Number(v ?? 0);
+  return n.toLocaleString("pt-BR", { style:"currency", currency:"BRL" });
+}
+
+function pickAccumulatedFromApi(j){
+  const n = Number(j?.valorEstimadoProximoConcurso ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function buildCarousel(){
+  const track = document.getElementById("lottoTrack");
+  if(!track) return;
+
+// 1) cria 1 vez
+track.innerHTML = CAROUSEL_GAMES.map(g => `
+  <a href="${g.url}" class="lotto-item" data-key="${g.key}">
+    <div class="lotto-item__top">
+      <img class="lotto-item__icon" src="${g.icon}" alt="${g.name}">
+      <div>
+        <div class="lotto-item__name">${g.name}</div>
+        <div class="lotto-item__acc">Próximo prêmio (estimado)</div>
+      </div>
+    </div>
+    <div class="lotto-item__value" data-value>Carregando…</div>
+  </a>
+`).join("");
+
+  // 2) duplica pra virar looping suave
+  track.insertAdjacentHTML("beforeend", track.innerHTML);
+
+  // 3) calcula quanto deve “andar” (metade do track)
+  requestAnimationFrame(() => {
+    const full = track.scrollWidth;
+    const half = Math.floor(full / 2);
+    track.style.setProperty("--lotto-shift", `${half}px`);
+  });
+}
+
+async function fillCarouselValues(){
+  const track = document.getElementById("lottoTrack");
+  if(!track) return;
+
+  await Promise.allSettled(CAROUSEL_GAMES.map(async (g)=>{
+    try{
+      const res = await fetch(g.api, { cache:"no-store", headers:{ "Accept":"application/json" }});
+      if(!res.ok) throw new Error(`API ${g.key} => ${res.status}`);
+      const j = await res.json();
+
+      const acc = pickAccumulatedFromApi(j);
+      const txt = acc > 0 ? moneyBR(acc) : "—";
+
+      // atualiza os 2 itens (original + duplicado)
+      track.querySelectorAll(`.lotto-item[data-key="${g.key}"] [data-value]`)
+        .forEach(el => el.textContent = txt);
+    }catch(e){
+      // fallback
+      track.querySelectorAll(`.lotto-item[data-key="${g.key}"] [data-value]`)
+        .forEach(el => el.textContent = "—");
+    }
+  }));
+}
+
+// chama no boot da página
+(function initLottoCarousel(){
+  buildCarousel();
+  fillCarouselValues();
+
+  // opcional: atualiza valores de tempos em tempos
+  setInterval(fillCarouselValues, 5 * 60 * 1000);
+})();
+
+// =========================
+// 📋 COLAR IMAGEM DA CARTELA
+// =========================
+
+const pasteBtn = document.getElementById("pasteImageBtn");
+
+pasteBtn?.addEventListener("click", async () => {
+  const img = document.getElementById("genImg");
+  const markCanvas = document.getElementById("ticketCanvas");
+  if(!img || !markCanvas) return;
+
+  // feedback imediato
+  buttonFeedback(pasteBtn, "⏳ copiando…", 7000);
+
+  try{
+    const temp = document.createElement("canvas");
+    const ctx = temp.getContext("2d");
+
+    temp.width  = markCanvas.width;
+    temp.height = markCanvas.height;
+
+    ctx.drawImage(img, 0, 0, temp.width, temp.height);
+    ctx.drawImage(markCanvas, 0, 0);
+
+        // =========================
+// MARCA D'ÁGUA
+// =========================
+ctx.save();
+
+ctx.globalAlpha = 0.08; // opacidade baixa
+ctx.fillStyle = "#000";
+ctx.textAlign = "center";
+
+ctx.font = "bold 28px Arial";
+
+ctx.translate(temp.width/2, temp.height/2);
+ctx.rotate(-Math.PI/8); // inclinado
+
+ctx.fillText("loteriasaovivo.com.br", 0, 0);
+
+ctx.restore();
+
+    await new Promise((resolve, reject)=>{
+      temp.toBlob(async (blob)=>{
+        try{
+          if(!blob) throw new Error("toBlob falhou");
+          const item = new ClipboardItem({ "image/png": blob });
+          await navigator.clipboard.write([item]);
+          resolve();
+        }catch(e){ reject(e); }
+      }, "image/png");
+    });
+
+    // troca a mensagem no MESMO botão (continua total 7s desde o clique)
+    pasteBtn.innerHTML = "✅ Copiado";
+  }catch(e){
+    console.error(e);
+    pasteBtn.innerHTML = "❌ Falhou";
+  }
+});
+
+function buttonFeedback(btn, text = "✅ Copiado", ms = 7000){
+  if(!btn) return;
+  if(btn.dataset._busy === "1") return; // evita empilhar
+
+  const oldHtml = btn.innerHTML;
+  const oldDisabled = btn.disabled;
+
+  btn.dataset._busy = "1";
+  btn.innerHTML = text;
+  btn.disabled = true;
+
+  setTimeout(()=>{
+    btn.innerHTML = oldHtml;
+    btn.disabled = oldDisabled;
+    btn.dataset._busy = "0";
+  }, ms);
+}
+
+const jumpInput = document.getElementById("jumpConc");
+const jumpBtn = document.getElementById("jumpGo");
+
+function goToConcurso(){
+  const n = Number(jumpInput.value);
+  if(!n) return;
+
+  loadConcurso(n); // usa a função que já existe no seu código
+}
+
+jumpBtn.onclick = goToConcurso;
+
+jumpInput.addEventListener("keydown", e=>{
+  if(e.key === "Enter") goToConcurso();
+});
+
+  boot();
+</script>
+
+<!-- ===== RODAPÉ (SITEMAP) ===== -->
+<footer class="site-footer">
+
+  <div class="site-footer__inner">
+
+    <div class="foot-col">
+      <h4>● MEGA SENA</h4>
+      <ul>
+        <li><a href="/art/noticias.html">Notícias</a></li>
+        <li><a href="art/mega-sena/como-jogar.html">Como Jogar</a></li>
+        <li><a href="art/mega-sena/premiacoes.html">Premiações</a></li>
+        <li><a href="art/mega-sena/probabilidades.html">Probabilidades</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>● LOTOFÁCIL</h4>
+      <ul>
+          <li><a href="/art/noticias.html">Notícias</a></li>
+          <li><a href="/art/lotofacil/como-jogar.html">Como jogar</a></li>
+          <li><a href="/art/lotofacil/premiacoes.html">Premiações</a></li>
+          <li><a href="/art/lotofacil/probabilidades.html">Probabilidades</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>● QUINA</h4>
+      <ul>
+            <li><a href="/art/noticias.html">Notícias</a></li>
+            <li><a href="/art/quina/como-jogar.html">Como jogar</a></li>
+            <li><a href="/art/quina/premiacoes.html">Premiações</a></li>
+            <li><a href="/art/quina/probabilidades.html">Probabilidades</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>● LOTOMANIA</h4>
+      <ul>
+<li><a href="/art/noticias.html">Notícias</a></li>
+<li><a href="/art/lotomania/como-jogar.html">Como jogar</a></li>
+<li><a href="/art/lotomania/premiacoes.html">Premiações</a></li>
+<li><a href="/art/lotomania/probabilidades.html">Probabilidades</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>● DUPLA SENA</h4>
+      <ul>
+        <li><a href="art/noticias.html">Notícias</a></li>
+<li><a href="art/dupla-sena/como-jogar.html">Como jogar</a></li>
+<li><a href="art/dupla-sena/probabilidades.html">Probabilidades</a></li>
+<li><a href="art/dupla-sena/premiacoes.html">Premiações</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>● TIMEMANIA</h4>
+      <ul>
+        <li><a href="art/noticias.html">Notícias</a></li>
+<li><a href="art/timemania/como-jogar.html">Como jogar</a></li>
+<li><a href="art/timemania/premiacoes.html">Premiações</a></li>
+<li><a href="art/timemania/probabilidades.html">Probabilidades</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>● DIA DE SORTE</h4>
+      <ul>
+        <li><a href="art/noticias.html">Notícias</a></li>
+<li><a href="art/dia-de-sorte/como-jogar.html">Como jogar</a></li>
+<li><a href="art/dia-de-sorte/probabilidades.html">Probabilidades</a></li>
+<li><a href="art/dia-de-sorte/premiacoes.html">Premiações</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>● SUPER SETE</h4>
+      <ul>
+        <li><a href="/art/noticias.html">Notícias</a></li>
+<li><a href="/art/super-sete/como-jogar.html">Como jogar</a></li>
+<li><a href="/art/super-sete/probabilidades.html">Probabilidades</a></li>
+<li><a href="/art/super-sete/premiacoes.html">Premiações</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>● +MILIONÁRIA</h4>
+      <ul>
+        <li><a href="/art/noticias.html">Notícias</a></li>
+<li><a href="/art/mais-milionaria/como-jogar.html">Como jogar</a></li>
+<li><a href="/art/mais-milionaria/probabilidades.html">Probabilidades</a></li>
+<li><a href="/art/mais-milionaria/premiacoes.html">Premiações</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>● LOTERIAS AO VIVO</h4>
+      <ul>
+        <li><a href="/art/loterias-ao-vivo/sobre.html">Sobre o Site</a></li>
+        <li><a href="/art/loterias-ao-vivo/contato.html">Contato</a></li>
+        <li><a href="/art/loterias-ao-vivo/termos.html">Termos de Uso</a></li>
+        <li><a href="/art/loterias-ao-vivo/privacidade.html">Política de Privacidade</a></li>
+        <li><a href="/art/loterias-ao-vivo/controle-privacidade.html">Controle de Privacidade</a></li>
+      </ul>
+    </div>
+
+  </div>
+</footer>
+
+</body>
+</html>

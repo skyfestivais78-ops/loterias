@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Planilha Baixada! Parabéns!</title>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 700px;
+    }
+    
+    h1 {
+      font-size: clamp(3.5rem, 10vw, 6.5rem);
+      font-weight: 900;
+      color: #ffd700;
+      text-shadow: 0 0 30px rgba(255, 215, 0, 0.7);
+      margin-bottom: 1.2rem;
+      letter-spacing: -2px;
+      line-height: 0.95;
+    }
+    
+    h2 {
+      font-size: clamp(2rem, 6vw, 3.8rem);
+      font-weight: 800;
+      color: #00ff9d;
+      margin: 1.5rem 0 2rem;
+      text-shadow: 0 0 25px rgba(0, 255, 157, 0.6);
+    }
+    
+    p {
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      line-height: 1.5;
+      max-width: 90%;
+      margin: 0 auto 2.5rem;
+      color: #e0e0ff;
+      opacity: 0.95;
+    }
+    
+    .highlight {
+      color: #ffeb3b;
+      font-weight: 900;
+    }
+    
+    .emoji {
+      font-size: clamp(3.5rem, 9vw, 6rem);
+      margin: 1rem 0 2rem;
+      display: block;
+    }
+    
+    .footer {
+      margin-top: 4rem;
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="emoji">🎉💰</div>
+    
+    <h1>PLANILHA BAIXADA!</h1>
+    
+    <h2>PARABÉNS!</h2>
+    
+    <p>
+      Aproveite o seu prêmio com <span class="highlight">muita educação financeira</span>.<br>
+      Planeje bem, invista com sabedoria e faça esse dinheiro trabalhar por você por muitos anos!
+    </p>
+
+    <div class="footer">
+      Loterias ao Vivo • Boa sorte na próxima! 🍀
+    </div>
+  </div>
+
+  <!-- Script para iniciar o download automaticamente ao abrir a página -->
+  <script>
+    // Coloque aqui o link REAL da sua planilha (Google Drive, Dropbox, seu servidor, etc.)
+    const planilhaUrl = "https://seusite.com/planilha-controle-financeiro-premio-loteria.xlsx";
+    // Exemplos alternativos:
+    // const planilhaUrl = "https://drive.google.com/uc?export=download&id=SEU_ID_DO_ARQUIVO";
+    // const planilhaUrl = "https://www.dropbox.com/s/abc123/planilha.xlsx?dl=1";
+
+    // Função que inicia o download
+    function iniciarDownload() {
+      // Cria um link invisível e clica automaticamente
+      const link = document.createElement("a");
+      link.href = planilhaUrl;
+      link.download = "Planilha_Controle_Financeiro_Premio_Loteria.xlsx"; // nome sugerido para o arquivo
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Inicia o download logo que a página carrega
+    window.addEventListener("load", function() {
+      // Pequeno delay para garantir que a página renderize primeiro
+      setTimeout(iniciarDownload, 800);
+    });
+
+    // ===============================
+// ⏰ CONTROLE DE HORÁRIO (21h)
+// ===============================
+function isAfter21(){
+  const now = new Date();
+
+  const brasil = new Date(
+    now.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" })
+  );
+
+  return brasil.getHours() >= 21;
+}
+
+// ===============================
+// 🔢 NÚMEROS (GIGA SENA)
+// ===============================
+let loopNumeros = null;
+let numerosCarregados = false;
+
+async function fetchNumerosGiga(){
+  try{
+    const res = await fetch("https://gigasena.com.br/api/mega-sena");
+    const data = await res.json();
+
+    if(data?.dezenas?.length === 6){
+      numerosCarregados = true;
+      renderNumbers(data.dezenas);
+      console.log("✅ Números carregados (Giga)");
+    }else{
+      console.log("⏳ Números ainda não disponíveis...");
+    }
+  }catch(e){
+    console.log("Erro Giga:", e);
+  }
+}
+
+function startLoopNumeros(){
+  if(loopNumeros) return;
+
+  loopNumeros = setInterval(async ()=>{
+    if(numerosCarregados) return;
+
+    await fetchNumerosGiga();
+  }, 60000);
+
+  // roda uma vez imediata
+  fetchNumerosGiga();
+}
+
+// ===============================
+// 🏆 TABELA (CAIXA)
+// ===============================
+let loopTabela = null;
+let tabelaCarregada = false;
+
+async function fetchTabelaCaixa(){
+  try{
+    const res = await fetch("https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena");
+    const data = await res.json();
+
+    if(data?.listaRateio?.length){
+      tabelaCarregada = true;
+      renderPremios(data.listaRateio);
+      console.log("✅ Tabela carregada (CAIXA)");
+    }else{
+      console.log("⏳ Tabela ainda não disponível...");
+    }
+  }catch(e){
+    console.log("Erro CAIXA:", e);
+  }
+}
+
+function startLoopTabela(){
+  if(loopTabela) return;
+
+  loopTabela = setInterval(async ()=>{
+    if(tabelaCarregada) return;
+
+    await fetchTabelaCaixa();
+  }, 60000);
+
+  // roda uma vez imediata
+  fetchTabelaCaixa();
+}
+
+// ===============================
+// 🚀 INICIAR TUDO ÀS 21h
+// ===============================
+function startApuracao(){
+  if(!isAfter21()) return;
+
+  startLoopNumeros();
+  startLoopTabela();
+}
+
+// verifica a cada 10s se já deu 21h
+setInterval(startApuracao, 10000);
+
+// roda ao carregar também
+startApuracao();
+  </script>
+
+</body>
+</html>
